@@ -71,3 +71,15 @@ module.exports.isreviewauthor = async(req,res,next) => {
     }
     next();
 };
+
+module.exports.test = (req, res, next) => {
+    const { category, title, description } = req.body;
+  
+    if (!category || !title || !description) {
+      // If any field is missing, send a 400 error response
+      return res.status(400).send('All fields (category, title, description) are required.');
+    }
+  
+    // If everything is okay, proceed to the next middleware/route handler
+    next();
+  };

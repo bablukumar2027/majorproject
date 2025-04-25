@@ -1,18 +1,41 @@
 const { listingSchema } = require("../schema.js"); // adjust path if different
 const Listing = require("../models/listing");
-const expresserror = require("../utils/ExpressError"); // Assuming you have this
+const mbxgeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const mapToken = process.env.MAP_TOKEN;
+const geocodingClient =mbxgeocoding({ accessToken: mapToken });
 
 
- //index
+// index
  module.exports.index = async (req , res) => {
     const allListings = await Listing.find({});
     res.render("listings/index.ejs" , {allListings});
 
   };
+
+    // filter by category
+module.exports.filterByCategory = async (req, res) => {
+  const categoryParam = req.params.category;
+  const formattedCategory = categoryParam.replace(/-/g, ' '); // e.g., "iconic-cities" → "Iconic Cities"
+
+  try {
+    const listings = await Listing.find({
+      category: new RegExp(`^${formattedCategory}$`, 'i') // case-insensitive
+    });
+    res.render("listings/index.ejs", {
+      allListings: listings,
+      selectedCategory: formattedCategory
+    });
+  } catch (err) {
+    console.error("Error filtering listings by category:", err);
+    res.status(500).send("Internal Server Error");
+  }
+};
+
 // new form 
   module.exports.rendernewform = (req,res) => {
     res.render("listings/new.ejs");
     };
+//show roue controllers
 
     module.exports.showlisting = async(req,res) => {
       let {id} = req.params;
@@ -35,7 +58,15 @@ const expresserror = require("../utils/ExpressError"); // Assuming you have this
 //crreate route
 
   module.exports.createlisting = async (req,res,next) => {
-    let result =  listingSchema.validate(req.body);
+
+    let response =  await geocodingClient
+   .forwardGeocode({
+      query: req.body.listing.location,
+      limit: 1
+    })
+      .send()
+
+     let result =  listingSchema.validate(req.body);
     console.log(result);
     if(result.error) {
         throw new expresserror( 400, result.error);
@@ -45,7 +76,11 @@ const expresserror = require("../utils/ExpressError"); // Assuming you have this
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
     newListing.image = {url, filename};
-    await newListing.save();
+
+    newListing.geometry = response.body.features[0].geometry;
+    let savedlisting = await newListing.save();
+    console.log(savedlisting);
+
     req.flash("success", "New listing created!");
     res.redirect("/listings");
      // console.log(newlisting);
@@ -90,61 +125,9 @@ if(typeof req.file !== "undefined"){
 // delete listing 
 
 module.exports.distroylisting =  async(req,res) => {
-  let {id} = req.params;
+let {id} = req.params;
 let deletedlisting = await Listing.findByIdAndDelete(id);
 console.log(deletedlisting);
 req.flash("success", "Listing Deleted!");
-
 res.redirect("/listings");
 };
-
-
-
-// // const expresserror = require("../utils/ExpressError.js"); // make sure this exists
-
-// //const { listingSchema } = require("../models/listing.js"); // Adjust the path if necessary
-
-// //index
-// module.exports.index = async (req , res) => {
-//     const allListings = await Listing.find({});
-//     res.render("listings/index.ejs" , {allListings});
-// };
-
-// // new form
-// module.exports.rendernewform = (req,res) => {
-//     res.render("listings/new.ejs");
-// };
-
-// module.exports.showlisting = async(req,res) => {
-//     let {id} = req.params;
-//     const listing = await Listing.findById(id)
-//     .populate({
-//         path: "reviews",
-//         populate:{
-//             path:"author",
-//         },
-//     })
-//     .populate("owner");
-//     if(!listing){
-//         req.flash("error", "Listing you requested for does not exist!");
-//         res.redirect("/listings");
-//     }
-//     console.log(listing);
-//     res.render("listings/show.ejs" , {listing});
-// };
-
-// //create route
-// module.exports.createlisting = async (req,res,next) => {
-//     const { error } = listingSchema.validate(req.body); // Destructure the error from the validation result
-//     if(error) {
-//         const msg = error.details.map(el => el.message).join(',');
-//         throw new expresserror( 400, msg);
-//     }
-//     const newListing = new Listing(req.body.listing);
-//     console.log(req.user);
-//     newListing.owner = req.user._id;
-//     await newListing.save();
-//     req.flash("success", "New listing created!");
-//     res.redirect("/listings");
-//      // console.log(newlisting);
-// };

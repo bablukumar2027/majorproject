@@ -49,6 +49,7 @@
 
      </div>
      </div>
+    
  
  <div class="mb-3">
         <label for="location" class="form-label"> Location</label>
@@ -56,6 +57,27 @@
         <input type="text" name="listing[location]" placeholder="jaipur,rajasthan" class="form-control" required>
 
      </div>
+      <!-- ✅ Category Dropdown -->
+      <div>
+        <label for="listingCategory" class="form-label"> Location</label>
+
+        <!-- <label for="listingCategory">Listing Category</label> -->
+        <select name="listing[category]" id="listingCategory" required>
+         <option value="">-- Select a Category --</option>
+          <option value="Trending">Trending</option>
+          <option value="Rooms">Rooms</option>
+          <option value="Iconic Cities">Iconic Cities</option>
+          <option value="Mountains">Mountains</option>
+          <option value="Castles">Castles</option>
+          <option value="Aools">Amazing Pools</option>
+          <option value="Camping">Camping</option>
+          <option value="Farms">Farms</option>
+          <option value="Arctic">Arctic</option>
+          <option value="Domes">Domes</option>
+          <option value="Boats">Boats</option>
+        </select>
+      </div>
+      
      
         <button class="btn btn-dark add-btn mt-3">Add</button>
        <br><br>

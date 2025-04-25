@@ -20,8 +20,10 @@ const {storage} = require("../cloudconfig.js")
      wrapasync(listincontroller.createlisting ));
  
   // new route 
+  router.get('/category/:category', listincontroller.filterByCategory);
+
   router.get("/new" , isloggedin, listincontroller.rendernewform);
- 
+
      router
      .route("/:id")
      .get( wrapasync(listincontroller.showlisting))
@@ -41,7 +43,16 @@ const {storage} = require("../cloudconfig.js")
      isOwner,
       wrapasync(listincontroller.editlisting));
 
- // delete route
- router
+ 
+
+ 
  module.exports = router;
+ 
+
+
+
+
+
+ 
+ 
  
